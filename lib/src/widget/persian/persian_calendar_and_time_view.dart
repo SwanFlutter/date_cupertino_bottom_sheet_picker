@@ -1,4 +1,5 @@
 import 'package:date_cupertino_bottom_sheet_picker/src/extensions/default.dart';
+import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/web_one_step_mouse_wheel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -62,6 +63,10 @@ class _PersianDatePickerState extends State<PersianDatePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final yearItemCount = getYears().length;
+    final monthItemCount = getMonths().length;
+    final dayItemCount = getDays().length;
+
     return SizedBox(
       width: MediaQuery.of(context).size.width * 0.9,
       height: 200,
@@ -70,88 +75,100 @@ class _PersianDatePickerState extends State<PersianDatePicker> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: CupertinoPicker.builder(
-              scrollController: yearController,
-              itemExtent: 60,
-              onSelectedItemChanged: (value) {
-                final y = getYears()[value];
-                final m = currentDate.month;
+            child: WebOneStepMouseWheel(
+              controller: yearController,
+              itemCount: yearItemCount,
+              child: CupertinoPicker.builder(
+                scrollController: yearController,
+                itemExtent: 60,
+                onSelectedItemChanged: (value) {
+                  final y = getYears()[value];
+                  final m = currentDate.month;
 
-                int dayCount = getDaysInMonth(y, m).length;
-                if (dayCount <= getSelectedDayIndex(currentDate)) {
-                  final days = getDaysInMonth(y, m);
-                  currentDate = Jalali(y, m, days[days.length - 1]);
-                } else {
-                  currentDate = Jalali(y, m, currentDate.day);
-                }
+                  int dayCount = getDaysInMonth(y, m).length;
+                  if (dayCount <= getSelectedDayIndex(currentDate)) {
+                    final days = getDaysInMonth(y, m);
+                    currentDate = Jalali(y, m, days[days.length - 1]);
+                  } else {
+                    currentDate = Jalali(y, m, currentDate.day);
+                  }
 
-                widget.onDateChanged(currentDate);
-                setState(() {});
-              },
-              childCount: getYears().length,
-              itemBuilder: (context, index) {
-                return Center(
-                  child: Text(
-                    convertToPersianDigits(getYears()[index]),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                );
-              },
+                  widget.onDateChanged(currentDate);
+                  setState(() {});
+                },
+                childCount: yearItemCount,
+                itemBuilder: (context, index) {
+                  return Center(
+                    child: Text(
+                      convertToPersianDigits(getYears()[index]),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           Expanded(
-            child: CupertinoPicker.builder(
-              scrollController: monthController,
-              itemExtent: 60,
-              onSelectedItemChanged: (value) {
-                final m = getMonths()[value];
-                final y = currentDate.year;
+            child: WebOneStepMouseWheel(
+              controller: monthController,
+              itemCount: monthItemCount,
+              child: CupertinoPicker.builder(
+                scrollController: monthController,
+                itemExtent: 60,
+                onSelectedItemChanged: (value) {
+                  final m = getMonths()[value];
+                  final y = currentDate.year;
 
-                int dayCount = getDaysInMonth(y, m).length;
-                if (dayCount <= getSelectedDayIndex(currentDate)) {
-                  final days = getDaysInMonth(y, m);
-                  currentDate = Jalali(y, m, days[days.length - 1]);
-                } else {
-                  currentDate = Jalali(y, m, currentDate.day);
-                }
+                  int dayCount = getDaysInMonth(y, m).length;
+                  if (dayCount <= getSelectedDayIndex(currentDate)) {
+                    final days = getDaysInMonth(y, m);
+                    currentDate = Jalali(y, m, days[days.length - 1]);
+                  } else {
+                    currentDate = Jalali(y, m, currentDate.day);
+                  }
 
-                widget.onDateChanged(currentDate);
-                setState(() {});
-              },
-              childCount: getMonths().length,
-              itemBuilder: (context, index) {
-                return Center(
-                  child: Text(
-                    convertToPersianDigits(getMonths()[index]),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                );
-              },
+                  widget.onDateChanged(currentDate);
+                  setState(() {});
+                },
+                childCount: monthItemCount,
+                itemBuilder: (context, index) {
+                  return Center(
+                    child: Text(
+                      convertToPersianDigits(getMonths()[index]),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           Expanded(
-            child: CupertinoPicker.builder(
-              scrollController: dayController,
-              itemExtent: 60,
-              onSelectedItemChanged: (value) {
-                final d = getDays()[value];
-                final y = currentDate.year;
-                final m = currentDate.month;
+            child: WebOneStepMouseWheel(
+              controller: dayController,
+              itemCount: dayItemCount,
+              child: CupertinoPicker.builder(
+                scrollController: dayController,
+                itemExtent: 60,
+                onSelectedItemChanged: (value) {
+                  final d = getDays()[value];
+                  final y = currentDate.year;
+                  final m = currentDate.month;
 
-                currentDate = Jalali(y, m, d);
+                  currentDate = Jalali(y, m, d);
 
-                widget.onDateChanged(currentDate);
-                setState(() {});
-              },
-              childCount: getDays().length,
-              itemBuilder: (context, index) {
-                return Center(
-                  child: Text(
-                    convertToPersianDigits(getDays()[index]),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                );
-              },
+                  widget.onDateChanged(currentDate);
+                  setState(() {});
+                },
+                childCount: dayItemCount,
+                itemBuilder: (context, index) {
+                  return Center(
+                    child: Text(
+                      convertToPersianDigits(getDays()[index]),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -327,6 +344,9 @@ class _PersianTimePickerState extends State<PersianTimePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final hourItemCount = 12;
+    final minuteItemCount = 60;
+
     return SizedBox(
       width: MediaQuery.of(context).size.width * 0.9,
       height: 200,
@@ -335,45 +355,53 @@ class _PersianTimePickerState extends State<PersianTimePicker> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: CupertinoPicker.builder(
-              scrollController: hourController,
-              itemExtent: 60,
-              onSelectedItemChanged: (value) {
-                setState(() {
-                  selectedHour = value + 1;
-                  updateTime();
-                });
-              },
-              childCount: 12,
-              itemBuilder: (context, index) {
-                return Center(
-                  child: Text(
-                    convertToPersianDigits(index + 1),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                );
-              },
+            child: WebOneStepMouseWheel(
+              controller: hourController,
+              itemCount: hourItemCount,
+              child: CupertinoPicker.builder(
+                scrollController: hourController,
+                itemExtent: 60,
+                onSelectedItemChanged: (value) {
+                  setState(() {
+                    selectedHour = value + 1;
+                    updateTime();
+                  });
+                },
+                childCount: hourItemCount,
+                itemBuilder: (context, index) {
+                  return Center(
+                    child: Text(
+                      convertToPersianDigits(index + 1),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           Expanded(
-            child: CupertinoPicker.builder(
-              scrollController: minuteController,
-              itemExtent: 60,
-              onSelectedItemChanged: (value) {
-                setState(() {
-                  selectedMinute = value;
-                  updateTime();
-                });
-              },
-              childCount: 60,
-              itemBuilder: (context, index) {
-                return Center(
-                  child: Text(
-                    convertToPersianDigits(index),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                );
-              },
+            child: WebOneStepMouseWheel(
+              controller: minuteController,
+              itemCount: minuteItemCount,
+              child: CupertinoPicker.builder(
+                scrollController: minuteController,
+                itemExtent: 60,
+                onSelectedItemChanged: (value) {
+                  setState(() {
+                    selectedMinute = value;
+                    updateTime();
+                  });
+                },
+                childCount: minuteItemCount,
+                itemBuilder: (context, index) {
+                  return Center(
+                    child: Text(
+                      convertToPersianDigits(index),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           Expanded(

@@ -2,6 +2,7 @@ import 'package:date_cupertino_bottom_sheet_picker/src/date_picker_persian.dart'
 import 'package:date_cupertino_bottom_sheet_picker/src/date_time_picker_gregorian.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/date_time_picker_persian.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/extensions/default.dart';
+import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/web_one_step_mouse_wheel.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/cancel_buttom.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/confirm_button.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/text_feild_config.dart';
@@ -13,12 +14,34 @@ import 'package:shamsi_date/shamsi_date.dart';
 export 'package:date_cupertino_bottom_sheet_picker/src/widget/global/cancel_buttom.dart';
 export 'package:date_cupertino_bottom_sheet_picker/src/widget/global/confirm_button.dart';
 export 'package:date_cupertino_bottom_sheet_picker/src/widget/global/text_feild_config.dart';
+export 'package:shamsi_date/shamsi_date.dart';
 
 /// A callback function that is called when the date changes.
 typedef OnDateChange = void Function(
     DateTime dateTime, String formattedDate, String formattedDateWithDay);
 
 /// A widget that displays a Cupertino-style date picker in a bottom sheet.
+///
+/// Example:
+/// ```dart
+/// class MyPage extends StatelessWidget {
+///   const MyPage({super.key});
+///
+///   @override
+///   Widget build(BuildContext context) {
+///     return Scaffold(
+///       body: Center(
+///         child: DateCupertinoBottomSheetPicker(
+///           selectedDate: DateTime.now(),
+///           onTimeChanged: (date, formatted, formattedWithDay) {
+///             debugPrint(formatted);
+///           },
+///         ),
+///       ),
+///     );
+///   }
+/// }
+/// ```
 class DateCupertinoBottomSheetPicker extends StatefulWidget {
   /// The height of the form field.
   final double height;
@@ -123,6 +146,19 @@ class DateCupertinoBottomSheetPicker extends StatefulWidget {
             OutlineInputBorder(borderRadius: BorderRadius.circular(18.0)),
         super();
 
+  /// Persian (Jalali) date picker.
+  ///
+  /// Example:
+  /// ```dart
+  /// DateCupertinoBottomSheetPicker.datePickerPersian(
+  ///   selectedDate: Jalali.now(),
+  ///   firstDate: Jalali(1300, 1, 1),
+  ///   lastDate: Jalali(1450, 1, 1),
+  ///   onChanged: (jalali, formatted, formattedWithDay) {
+  ///     debugPrint(formatted);
+  ///   },
+  /// );
+  /// ```
   static Widget datePickerPersian({
     /// The background color of the bottom sheet.
     final Color? backgroundColorBottomSheet,
@@ -188,6 +224,17 @@ class DateCupertinoBottomSheetPicker extends StatefulWidget {
     );
   }
 
+  /// Gregorian date + time picker.
+  ///
+  /// Example:
+  /// ```dart
+  /// DateCupertinoBottomSheetPicker.dateTimePickerGregorian(
+  ///   selectedDate: DateTime.now(),
+  ///   onTimeChanged: (date, formatted, formattedWithDay) {
+  ///     debugPrint('$formatted | $formattedWithDay');
+  ///   },
+  /// );
+  /// ```
   static Widget dateTimePickerGregorian({
     /// The height of the form field.
     final double height = 20,
@@ -276,6 +323,24 @@ class DateCupertinoBottomSheetPicker extends StatefulWidget {
     );
   }
 
+  /// Persian (Jalali) date + time picker.
+  ///
+  /// Example:
+  /// ```dart
+  /// DateCupertinoBottomSheetPicker.dateTimePickerPersian(
+  ///   selectedDate: Jalali.now(),
+  ///   onDateAndTimeChanged: (
+  ///     jalali,
+  ///     formattedDate,
+  ///     formattedWithDay,
+  ///     timeOfDay,
+  ///     timeOfDayString,
+  ///     timeOfDayPersianString,
+  ///   ) {
+  ///     debugPrint('$formattedDate  $timeOfDayPersianString');
+  ///   },
+  /// );
+  /// ```
   static Widget dateTimePickerPersian({
     /// The background color of the bottom sheet.
     final Color? backgroundColorBottomSheet,
@@ -570,6 +635,10 @@ class _CalendarViewState extends State<CalendarView> {
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
+    final yearItemCount = getYears().length - widget.minAge.toInt();
+    final monthItemCount = getMonths().length;
+    final dayItemCount =
+        getDaysInMonth(currentDate.year, currentDate.month).length;
 
     return SizedBox(
       height: size.height * 0.50,
@@ -601,96 +670,107 @@ class _CalendarViewState extends State<CalendarView> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: CupertinoPicker.builder(
-                      scrollController: yearController,
-                      diameterRatio: 1.0,
-                      itemExtent: 40,
-                      onSelectedItemChanged: (value) async {
-                        final y = getYears()[value];
-                        final m = currentDate.month;
-                        int dayCount = getDaysInMonth(y, m).length;
-                        if (dayCount <= getSelectedDayIndex(currentDate)) {
-                          final days = getDaysInMonth(y, m);
-                          currentDate = DateTime(y, m, days.last);
-                          dayController.jumpToItem(days.length - 1);
-                        } else {
-                          currentDate = DateTime(y, m, currentDate.day);
-                        }
-                        setState(() {});
-                      },
-                      itemBuilder: (context, index) {
-                        return Container(
-                          alignment: Alignment.center,
-                          child: Text(
-                            getYears()[index].toString(),
-                            style: const TextStyle(fontSize: 16.0),
-                          ),
-                        );
-                      },
-                      childCount: getYears().length - widget.minAge.toInt(),
-                    ),
-                  ),
-                  Expanded(
-                    child: CupertinoPicker.builder(
-                      scrollController: monthController,
-                      diameterRatio: 1.0,
-                      itemExtent: 40,
-                      onSelectedItemChanged: (value) async {
-                        final beforeDay = getSelectedDayIndex(currentDate);
-                        int dayCount =
-                            getDaysInMonth(currentDate.year, value + 1).length;
-                        if (dayCount <= beforeDay) {
-                          final days =
-                              getDaysInMonth(currentDate.year, value + 1);
-                          currentDate =
-                              DateTime(currentDate.year, value + 1, days.last);
-                          dayController.animateToItem(
-                            days.length - 1,
-                            curve: Curves.bounceIn,
-                            duration: const Duration(milliseconds: 300),
+                    child: WebOneStepMouseWheel(
+                      controller: yearController,
+                      itemCount: yearItemCount,
+                      child: CupertinoPicker.builder(
+                        scrollController: yearController,
+                        diameterRatio: 1.0,
+                        itemExtent: 40,
+                        onSelectedItemChanged: (value) async {
+                          final y = getYears()[value];
+                          final m = currentDate.month;
+                          int dayCount = getDaysInMonth(y, m).length;
+                          if (dayCount <= getSelectedDayIndex(currentDate)) {
+                            final days = getDaysInMonth(y, m);
+                            currentDate = DateTime(y, m, days.last);
+                            dayController.jumpToItem(days.length - 1);
+                          } else {
+                            currentDate = DateTime(y, m, currentDate.day);
+                          }
+                          setState(() {});
+                        },
+                        itemBuilder: (context, index) {
+                          return Container(
+                            alignment: Alignment.center,
+                            child: Text(
+                              getYears()[index].toString(),
+                              style: const TextStyle(fontSize: 16.0),
+                            ),
                           );
-                        } else {
-                          currentDate = DateTime(
-                              currentDate.year, value + 1, currentDate.day);
-                        }
-                        setState(() {});
-                      },
-                      itemBuilder: (context, index) {
-                        return Container(
-                          alignment: Alignment.center,
-                          child: Text(
-                            getMonths()[index],
-                            style: const TextStyle(fontSize: 16.0),
-                          ),
-                        );
-                      },
-                      childCount: getMonths().length,
+                        },
+                        childCount: yearItemCount,
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: CupertinoPicker.builder(
-                      scrollController: dayController,
-                      diameterRatio: 1.0,
-                      itemExtent: 40,
-                      onSelectedItemChanged: (value) async {
-                        currentDate = DateTime(
-                            currentDate.year, currentDate.month, value + 1);
-                        setState(() {});
-                      },
-                      itemBuilder: (context, index) {
-                        return Container(
-                          alignment: Alignment.center,
-                          child: Text(
-                            getDaysInMonth(
-                                    currentDate.year, currentDate.month)[index]
-                                .toString(),
-                            style: const TextStyle(fontSize: 16.0),
-                          ),
-                        );
-                      },
-                      childCount:
-                          getDaysInMonth(currentDate.year, currentDate.month)
-                              .length,
+                    child: WebOneStepMouseWheel(
+                      controller: monthController,
+                      itemCount: monthItemCount,
+                      child: CupertinoPicker.builder(
+                        scrollController: monthController,
+                        diameterRatio: 1.0,
+                        itemExtent: 40,
+                        onSelectedItemChanged: (value) async {
+                          final beforeDay = getSelectedDayIndex(currentDate);
+                          int dayCount =
+                              getDaysInMonth(currentDate.year, value + 1)
+                                  .length;
+                          if (dayCount <= beforeDay) {
+                            final days =
+                                getDaysInMonth(currentDate.year, value + 1);
+                            currentDate = DateTime(
+                                currentDate.year, value + 1, days.last);
+                            dayController.animateToItem(
+                              days.length - 1,
+                              curve: Curves.bounceIn,
+                              duration: const Duration(milliseconds: 300),
+                            );
+                          } else {
+                            currentDate = DateTime(
+                                currentDate.year, value + 1, currentDate.day);
+                          }
+                          setState(() {});
+                        },
+                        itemBuilder: (context, index) {
+                          return Container(
+                            alignment: Alignment.center,
+                            child: Text(
+                              getMonths()[index],
+                              style: const TextStyle(fontSize: 16.0),
+                            ),
+                          );
+                        },
+                        childCount: monthItemCount,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: WebOneStepMouseWheel(
+                      controller: dayController,
+                      itemCount: dayItemCount,
+                      child: CupertinoPicker.builder(
+                        scrollController: dayController,
+                        diameterRatio: 1.0,
+                        itemExtent: 40,
+                        onSelectedItemChanged: (value) async {
+                          currentDate = DateTime(
+                              currentDate.year, currentDate.month, value + 1);
+                          setState(() {});
+                        },
+                        itemBuilder: (context, index) {
+                          return Container(
+                            alignment: Alignment.center,
+                            child: Text(
+                              getDaysInMonth(currentDate.year,
+                                      currentDate.month)[index]
+                                  .toString(),
+                              style: const TextStyle(fontSize: 16.0),
+                            ),
+                          );
+                        },
+                        childCount: dayItemCount,
+                      ),
                     ),
                   ),
                 ],

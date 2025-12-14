@@ -30,6 +30,7 @@ class New extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             DateCupertinoBottomSheetPicker.datePickerPersian(
+              selectedDate: Jalali.now(),
               minWidth: 0.9,
               onChanged: (dateTime, formattedDate, formattedDateWithDay) {
                 debugPrint(

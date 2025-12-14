@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/web_one_step_mouse_wheel.dart';
 import 'package:flutter/cupertino.dart';
 
 /// Gregorian
@@ -92,6 +93,9 @@ class _GregorianTimePickerState extends State<GregorianTimePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final hourItemCount = 12;
+    final minuteItemCount = 60;
+
     return SizedBox(
       width: MediaQuery.of(context).size.width * 0.9,
       height: 200,
@@ -100,45 +104,53 @@ class _GregorianTimePickerState extends State<GregorianTimePicker> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: CupertinoPicker.builder(
-              scrollController: hourController,
-              itemExtent: 60,
-              onSelectedItemChanged: (value) {
-                setState(() {
-                  selectedHour = value + 1;
-                  updateTime();
-                });
-              },
-              childCount: 12,
-              itemBuilder: (context, index) {
-                return Center(
-                  child: Text(
-                    (index + 1).toString(),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                );
-              },
+            child: WebOneStepMouseWheel(
+              controller: hourController,
+              itemCount: hourItemCount,
+              child: CupertinoPicker.builder(
+                scrollController: hourController,
+                itemExtent: 60,
+                onSelectedItemChanged: (value) {
+                  setState(() {
+                    selectedHour = value + 1;
+                    updateTime();
+                  });
+                },
+                childCount: hourItemCount,
+                itemBuilder: (context, index) {
+                  return Center(
+                    child: Text(
+                      (index + 1).toString(),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           Expanded(
-            child: CupertinoPicker.builder(
-              scrollController: minuteController,
-              itemExtent: 60,
-              onSelectedItemChanged: (value) {
-                setState(() {
-                  selectedMinute = value;
-                  updateTime();
-                });
-              },
-              childCount: 60,
-              itemBuilder: (context, index) {
-                return Center(
-                  child: Text(
-                    index.toString().padLeft(2, '0'),
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                );
-              },
+            child: WebOneStepMouseWheel(
+              controller: minuteController,
+              itemCount: minuteItemCount,
+              child: CupertinoPicker.builder(
+                scrollController: minuteController,
+                itemExtent: 60,
+                onSelectedItemChanged: (value) {
+                  setState(() {
+                    selectedMinute = value;
+                    updateTime();
+                  });
+                },
+                childCount: minuteItemCount,
+                itemBuilder: (context, index) {
+                  return Center(
+                    child: Text(
+                      index.toString().padLeft(2, '0'),
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           Expanded(

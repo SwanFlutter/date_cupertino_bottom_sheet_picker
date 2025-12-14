@@ -2,6 +2,7 @@ import 'package:date_cupertino_bottom_sheet_picker/src/extensions/default.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/cancel_buttom.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/confirm_button.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/text_feild_config.dart';
+import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/web_one_step_mouse_wheel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -454,20 +455,24 @@ class _PersianCalendarViewState extends State<PersianCalendarView> {
     List<int> items,
     Function(int) onSelectedItemChanged,
   ) {
-    return CupertinoPicker.builder(
-      scrollController: controller,
-      diameterRatio: 1.0,
-      itemExtent: 60,
-      onSelectedItemChanged: onSelectedItemChanged,
-      childCount: items.length,
-      itemBuilder: (context, index) {
-        return Center(
-          child: Text(
-            convertToPersianDigits(items[index]).toString(),
-            style: const TextStyle(fontSize: 18),
-          ),
-        );
-      },
+    return WebOneStepMouseWheel(
+      controller: controller,
+      itemCount: items.length,
+      child: CupertinoPicker.builder(
+        scrollController: controller,
+        diameterRatio: 1.0,
+        itemExtent: 60,
+        onSelectedItemChanged: onSelectedItemChanged,
+        childCount: items.length,
+        itemBuilder: (context, index) {
+          return Center(
+            child: Text(
+              convertToPersianDigits(items[index]).toString(),
+              style: const TextStyle(fontSize: 18),
+            ),
+          );
+        },
+      ),
     );
   }
 

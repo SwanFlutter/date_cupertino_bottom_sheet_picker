@@ -62,16 +62,13 @@ class _ViewWidgetPersianState extends State<ViewWidgetPersian> {
     displayTimeAndDate = formatDateTimeForIranNew(_currentDate, _selectedTime);
 
     // Initialize the page controller
-    _pageController = PageController()
-      ..addListener(() {
-        setState(() {
-          if (_pageController.page == 1) {
-            // Update the display text when the page changes to the second page
-            displayTimeAndDate =
-                formatDateTimeForIranNew(_currentDate, _selectedTime);
-          }
-        });
-      });
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   @override
@@ -92,194 +89,195 @@ class _ViewWidgetPersianState extends State<ViewWidgetPersian> {
 
   @override
   Widget build(BuildContext context) {
-    final double progress =
-        _pageController.hasClients ? (_pageController.page ?? 0) : 0;
-    ThemeData themeData = Theme.of(context);
-    var widgets = widget.widget;
-    Size size = MediaQuery.of(context).size;
+    return AnimatedBuilder(
+      animation: _pageController,
+      builder: (context, child) {
+        final double progress =
+            _pageController.hasClients ? (_pageController.page ?? 0) : 0;
+        ThemeData themeData = Theme.of(context);
+        var widgets = widget.widget;
+        Size size = MediaQuery.of(context).size;
 
-    double buttonHeight;
-    double minWidth;
+        double buttonHeight;
+        double minWidth;
 
-    if (size.width <= 346) {
-      buttonHeight = 35.0;
-      minWidth = 100.0;
-    } else if (size.width <= 460) {
-      buttonHeight = 45.0;
-      minWidth = 150.0;
-    } else if (size.width >= 585) {
-      buttonHeight = 60.0;
-      minWidth = 270.0;
-    } else {
-      buttonHeight = size.width * 0.1;
-      minWidth = size.width * 0.45;
-    }
+        if (size.width <= 346) {
+          buttonHeight = 35.0;
+          minWidth = 100.0;
+        } else if (size.width <= 460) {
+          buttonHeight = 45.0;
+          minWidth = 150.0;
+        } else if (size.width >= 585) {
+          buttonHeight = 60.0;
+          minWidth = 270.0;
+        } else {
+          buttonHeight = size.width * 0.1;
+          minWidth = size.width * 0.45;
+        }
 
-    return SizedBox(
-      height: 400 + progress * 160,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Column(
+        return SizedBox(
+          height: 400 + progress * 160,
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              const SizedBox(height: 16),
-              Expanded(
-                child: PageView(
-                  controller: _pageController,
-                  children: [
-                    PersianDatePicker(
-                      selectedDate: _currentDate,
-                      firstDate: widgets.firstDate,
-                      lastDate: widgets.lastDate,
-                      minAge: widgets.minAge,
-                      dividerColor: widgets.dividerColor,
-                      onDateChanged: (Jalali jalali) {
-                        setState(() {
-                          _currentDate = jalali;
-                          widget.currentDate = jalali;
-                          displayTimeAndDate =
-                              formatDateTimeForIranNew(jalali, _selectedTime);
-                        });
-                      },
+              Column(
+                children: [
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: PageView(
+                      controller: _pageController,
+                      children: [
+                        PersianDatePicker(
+                          selectedDate: _currentDate,
+                          firstDate: widgets.firstDate,
+                          lastDate: widgets.lastDate,
+                          minAge: widgets.minAge,
+                          dividerColor: widgets.dividerColor,
+                          onDateChanged: (Jalali jalali) {
+                            setState(() {
+                              _currentDate = jalali;
+                              widget.currentDate = jalali;
+                              displayTimeAndDate = formatDateTimeForIranNew(
+                                  jalali, _selectedTime);
+                            });
+                          },
+                        ),
+                        TimeAndDatePersian(
+                          timeAndDate: displayTimeAndDate,
+                          selectedTime: _selectedTime,
+                          currentDate: _currentDate,
+                          dividerColor: widgets.dividerColor,
+                          selectedDate: _currentDate,
+                          firstDate: widgets.firstDate,
+                          lastDate: widgets.lastDate,
+                          minAge: widgets.minAge,
+                          onTimeChanged: (TimeOfDay newTime) {
+                            setState(() {
+                              _selectedTime = newTime;
+                              widget.selectedTime = newTime;
+                              displayTimeAndDate = formatDateTimeForIranNew(
+                                  _currentDate, newTime);
+                            });
+                          },
+                          onDateChanged: (Jalali newDate) {
+                            setState(() {
+                              _currentDate = newDate;
+                              widget.currentDate = newDate;
+                              displayTimeAndDate = formatDateTimeForIranNew(
+                                  newDate, _selectedTime);
+                            });
+                          },
+                        ),
+                      ],
                     ),
-                    TimeAndDatePersian(
-                      timeAndDate: displayTimeAndDate,
-                      selectedTime: _selectedTime,
-                      currentDate: _currentDate,
-                      dividerColor: widgets.dividerColor,
-                      selectedDate: _currentDate,
-                      firstDate: widgets.firstDate,
-                      lastDate: widgets.lastDate,
-                      minAge: widgets.minAge,
-                      onTimeChanged: (TimeOfDay newTime) {
-                        setState(() {
-                          _selectedTime = newTime;
-                          widget.selectedTime = newTime;
-                          displayTimeAndDate =
-                              formatDateTimeForIranNew(_currentDate, newTime);
-                        });
-                      },
-                      onDateChanged: (Jalali newDate) {
-                        setState(() {
-                          _currentDate = newDate;
-                          widget.currentDate = newDate;
-                          displayTimeAndDate =
-                              formatDateTimeForIranNew(newDate, _selectedTime);
-                        });
-                      },
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+              if (progress == 0)
+                Positioned(
+                  bottom: 16,
+                  left: 16,
+                  right: 16,
+                  child: GestureDetector(
+                    onTap: () {
+                      _pageController.animateToPage(1,
+                          duration: const Duration(milliseconds: 700),
+                          curve: Curves.ease);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 16, horizontal: 24),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(25),
+                        color:
+                            widgets.timeColorBottom ?? themeData.primaryColor,
+                      ),
+                      child: Center(
+                        child: Text(
+                          widgets.timeText ?? 'دریافت زمان',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (progress == 1)
+                Positioned(
+                  bottom: 16,
+                  left: 16,
+                  right: 16,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                    child: FadeAnimationDelayed(
+                      delay: const Duration(milliseconds: 0),
+                      slideDirection: SlideDirection.rightToLeft,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          MaterialButton(
+                            minWidth: widgets.cancelButtonConfig?.minWidth ??
+                                minWidth,
+                            height: widgets.cancelButtonConfig?.height ??
+                                buttonHeight,
+                            color:
+                                widgets.cancelButtonConfig?.color ?? Colors.red,
+                            shape: widgets.cancelButtonConfig?.shape ??
+                                const StadiumBorder(),
+                            onPressed: () {
+                              _pageController.animateToPage(0,
+                                  duration: const Duration(milliseconds: 700),
+                                  curve: Curves.ease);
+                            },
+                            child: Text(
+                              widgets.cancelButtonConfig?.text ?? 'بازگشت',
+                              style: widgets.cancelButtonConfig?.style ??
+                                  const TextStyle(
+                                    color: Colors.white,
+                                  ),
+                            ),
+                          ),
+                          MaterialButton(
+                            minWidth: widgets.confirmButtonConfig?.minWidth ??
+                                minWidth,
+                            height: widgets.confirmButtonConfig?.height ??
+                                buttonHeight,
+                            color: widgets.confirmButtonConfig?.color ??
+                                Colors.blue,
+                            shape: widgets.confirmButtonConfig?.shape ??
+                                const StadiumBorder(),
+                            onPressed: () {
+                              String formattedTime =
+                                  '${_selectedTime.hour}:${_selectedTime.minute.toString().padLeft(2, '0')} ${_selectedTime.period == DayPeriod.am ? 'صبح' : 'بعد از ظهر'}';
+
+                              widget.currentDate = _currentDate;
+                              widget.selectedTime = _selectedTime;
+
+                              Navigator.of(context).pop({
+                                'date': _currentDate,
+                                'time': formattedTime,
+                              });
+                            },
+                            child: Text(
+                              widgets.confirmButtonConfig?.text ?? "انتخاب",
+                              style: widgets.confirmButtonConfig?.style ??
+                                  const TextStyle(
+                                    color: Colors.white,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
-          if (progress == 0)
-            Positioned(
-              bottom: 16,
-              left: 16,
-              right: 16,
-              child: GestureDetector(
-                onTap: () {
-                  setState(() {
-                    displayTimeAndDate =
-                        formatDateTimeForIranNew(_currentDate, _selectedTime);
-                  });
-                  _pageController.animateToPage(1,
-                      duration: const Duration(milliseconds: 700),
-                      curve: Curves.ease);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(25),
-                    color: widgets.timeColorBottom ?? themeData.primaryColor,
-                  ),
-                  child: Center(
-                    child: Text(
-                      widgets.timeText ?? 'دریافت زمان',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          if (progress == 1)
-            Positioned(
-              bottom: 16,
-              left: 16,
-              right: 16,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                child: FadeAnimationDelayed(
-                  delay: const Duration(milliseconds: 0),
-                  slideDirection: SlideDirection.rightToLeft,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      MaterialButton(
-                        minWidth:
-                            widgets.cancelButtonConfig?.minWidth ?? minWidth,
-                        height:
-                            widgets.cancelButtonConfig?.height ?? buttonHeight,
-                        color: widgets.cancelButtonConfig?.color ?? Colors.red,
-                        shape: widgets.cancelButtonConfig?.shape ??
-                            const StadiumBorder(),
-                        onPressed: () {
-                          _pageController.animateToPage(0,
-                              duration: const Duration(milliseconds: 700),
-                              curve: Curves.ease);
-                        },
-                        child: Text(
-                          widgets.cancelButtonConfig?.text ?? 'بازگشت',
-                          style: widgets.cancelButtonConfig?.style ??
-                              const TextStyle(
-                                color: Colors.white,
-                              ),
-                        ),
-                      ),
-                      MaterialButton(
-                        minWidth:
-                            widgets.confirmButtonConfig?.minWidth ?? minWidth,
-                        height:
-                            widgets.confirmButtonConfig?.height ?? buttonHeight,
-                        color:
-                            widgets.confirmButtonConfig?.color ?? Colors.blue,
-                        shape: widgets.confirmButtonConfig?.shape ??
-                            const StadiumBorder(),
-                        onPressed: () {
-                          String formattedTime =
-                              '${_selectedTime.hour}:${_selectedTime.minute.toString().padLeft(2, '0')} ${_selectedTime.period == DayPeriod.am ? 'صبح' : 'بعد از ظهر'}';
-
-                          // Ensure the widget state is updated with the latest values
-                          widget.currentDate = _currentDate;
-                          widget.selectedTime = _selectedTime;
-
-                          // Return the current date and time
-                          Navigator.of(context).pop({
-                            'date': _currentDate,
-                            'time': formattedTime,
-                          });
-                        },
-                        child: Text(
-                          widgets.confirmButtonConfig?.text ?? "انتخاب",
-                          style: widgets.confirmButtonConfig?.style ??
-                              const TextStyle(
-                                color: Colors.white,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
