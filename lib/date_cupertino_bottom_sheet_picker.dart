@@ -1,6 +1,8 @@
 import 'package:date_cupertino_bottom_sheet_picker/src/date_picker_persian.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/date_time_picker_gregorian.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/date_time_picker_persian.dart';
+import 'package:date_cupertino_bottom_sheet_picker/src/date_picker_imperial_persian.dart';
+import 'package:date_cupertino_bottom_sheet_picker/src/date_time_picker_imperial_persian.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/extensions/default.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/web_one_step_mouse_wheel.dart';
 import 'package:date_cupertino_bottom_sheet_picker/src/widget/global/cancel_buttom.dart';
@@ -10,11 +12,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shamsi_date/shamsi_date.dart';
+import 'package:imperial_persian_date/imperial_persian_date.dart';
 
 export 'package:date_cupertino_bottom_sheet_picker/src/widget/global/cancel_buttom.dart';
 export 'package:date_cupertino_bottom_sheet_picker/src/widget/global/confirm_button.dart';
 export 'package:date_cupertino_bottom_sheet_picker/src/widget/global/text_feild_config.dart';
 export 'package:shamsi_date/shamsi_date.dart';
+export 'package:imperial_persian_date/imperial_persian_date.dart';
 
 /// A callback function that is called when the date changes.
 typedef OnDateChange = void Function(
@@ -388,7 +392,7 @@ class DateCupertinoBottomSheetPicker extends StatefulWidget {
     final InputBorder? border = const OutlineInputBorder(),
 
     /// The text displayed for the time picker.
-    final String? timeText = 'چه ساعتی؟',
+    final String? timeText = '\u0633\u0627\u0639\u062a \u0686\u0647 \u0633\u0646\u062c\u06cc\u062f\u0647\u06cc\u064f',
 
     /// The style of the time picker text.
     final TextStyle? timeTextStyle,
@@ -397,6 +401,179 @@ class DateCupertinoBottomSheetPicker extends StatefulWidget {
     final TextFieldDecoration? textFieldDecoration,
   }) {
     return DateTimePickerPersian(
+      backgroundColorBottomSheet: backgroundColorBottomSheet,
+      confirmButtonConfig: confirmButtonConfig,
+      cancelButtonConfig: cancelButtonConfig,
+      dividerColor: dividerColor,
+      elevation: elevation,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      minAge: minAge,
+      onDateAndTimeChanged: onDateAndTimeChanged,
+      paddingHorizontal: paddingHorizontal,
+      paddingVertical: paddingVertical,
+      selectedDate: selectedDate,
+      shapeBottomSheet: shapeBottomSheet,
+      minWidth: minWidth,
+      border: border,
+      timeText: timeText,
+      timeTextStyle: timeTextStyle,
+      textFieldDecoration: textFieldDecoration,
+    );
+  }
+
+  /// Imperial Persian (Shahanshahi) date picker.
+  ///
+  /// Example:
+  /// ```dart
+  /// DateCupertinoBottomSheetPicker.datePickerImperialPersian(
+  ///   selectedDate: ImperialPersianDate.now(),
+  ///   firstDate: ImperialPersianDate(2500, 1, 1),
+  ///   lastDate: ImperialPersianDate(2600, 1, 1),
+  ///   onChanged: (imperialDate, formatted, formattedWithDay) {
+  ///     debugPrint(formatted);
+  ///   },
+  /// );
+  /// ```
+  static Widget datePickerImperialPersian({
+    /// The background color of the bottom sheet.
+    final Color? backgroundColorBottomSheet,
+
+    /// The configuration for the confirm button.
+    final ConfirmButtonConfig? confirmButtonConfig,
+
+    /// The configuration for the cancel button.
+    final CancelButtonConfig? cancelButtonConfig,
+
+    /// The color of the divider.
+    final Color dividerColor = Colors.black,
+
+    /// The elevation of the bottom sheet.
+    final double? elevation = 20,
+
+    /// The first date that can be selected.
+    final ImperialPersianDate? firstDate,
+
+    /// The last date that can be selected.
+    final ImperialPersianDate? lastDate,
+
+    /// The minimum age that can be selected.
+    final num minAge = 0,
+
+    /// A callback function that is called when the date changes.
+    final OnImperialDateChange? onChanged,
+
+    /// The horizontal padding of the bottom sheet.
+    final double paddingHorizontal = 0,
+
+    /// The vertical padding of the bottom sheet.
+    final double paddingVertical = 0,
+
+    /// The currently selected date.
+    final ImperialPersianDate? selectedDate,
+
+    /// The shape of the bottom sheet.
+    final ShapeBorder? shapeBottomSheet,
+
+    /// The configuration for the text field.
+    final TextFieldDecoration? textFieldDecoration,
+
+    /// The minimum width of the bottom sheet.
+    final double minWidth = 1.0,
+  }) {
+    return DatePickerImperialPersian(
+      firstDate: firstDate ?? ImperialPersianDate(2500, 1, 1),
+      lastDate: lastDate ?? ImperialPersianDate(2600, 1, 1),
+      selectedDate: selectedDate ?? ImperialPersianDate.now(),
+      backgroundColorBottomSheet: backgroundColorBottomSheet,
+      confirmButtonConfig: confirmButtonConfig,
+      cancelButtonConfig: cancelButtonConfig,
+      dividerColor: dividerColor,
+      elevation: elevation,
+      minAge: minAge,
+      onDateChanged: onChanged,
+      paddingHorizontal: paddingHorizontal,
+      paddingVertical: paddingVertical,
+      shapeBottomSheet: shapeBottomSheet,
+      textFieldConfig: textFieldDecoration,
+      minWidth: minWidth,
+    );
+  }
+
+  /// Imperial Persian (Shahanshahi) date + time picker.
+  ///
+  /// Example:
+  /// ```dart
+  /// DateCupertinoBottomSheetPicker.dateTimePickerImperialPersian(
+  ///   selectedDate: ImperialPersianDate.now(),
+  ///   onDateAndTimeChanged: (
+  ///     imperialDate,
+  ///     formattedDate,
+  ///     formattedWithDay,
+  ///     timeOfDay,
+  ///     timeOfDayString,
+  ///     timeOfDayPersianString,
+  ///   ) {
+  ///     debugPrint('$formattedDate  $timeOfDayPersianString');
+  ///   },
+  /// );
+  /// ```
+  static Widget dateTimePickerImperialPersian({
+    /// The background color of the bottom sheet.
+    final Color? backgroundColorBottomSheet,
+
+    /// The configuration for the confirm button.
+    final ConfirmButtonConfig? confirmButtonConfig,
+
+    /// The configuration for the cancel button.
+    final CancelButtonConfig? cancelButtonConfig,
+
+    /// The color of the divider.
+    final Color dividerColor = Colors.black,
+
+    /// The elevation of the bottom sheet.
+    final double? elevation = 20,
+
+    /// The first date that can be selected.
+    final ImperialPersianDate? firstDate,
+
+    /// The last date that can be selected.
+    final ImperialPersianDate? lastDate,
+
+    /// The minimum age that can be selected.
+    final num minAge = 0,
+
+    /// A callback function that is called when the date and time changes.
+    final OnImperialDateTimeChange? onDateAndTimeChanged,
+
+    /// The horizontal padding of the bottom sheet.
+    final double paddingHorizontal = 0,
+
+    /// The vertical padding of the bottom sheet.
+    final double paddingVertical = 0,
+
+    /// The currently selected date.
+    final ImperialPersianDate? selectedDate,
+
+    /// The shape of the bottom sheet.
+    final ShapeBorder? shapeBottomSheet,
+
+    /// The minimum width of the bottom sheet.
+    final double minWidth = 0.9,
+
+    /// The border for the text field.
+    final InputBorder? border = const OutlineInputBorder(),
+
+    /// The text displayed for the time picker.
+    final String? timeText = '\u0633\u0627\u0639\u062a \u0686\u0647 \u0633\u0646\u062c\u06cc\u062f\u0647\u06cc\u064f',
+
+    /// The style of the time picker text.
+    final TextStyle? timeTextStyle,
+
+    /// The decoration for the text field.
+    final TextFieldDecoration? textFieldDecoration,
+  }) {
+    return DateTimePickerImperialPersian(
       backgroundColorBottomSheet: backgroundColorBottomSheet,
       confirmButtonConfig: confirmButtonConfig,
       cancelButtonConfig: cancelButtonConfig,
@@ -454,7 +631,10 @@ class _DateCupertinoBottomSheetPickerState
             vertical: widget.textFieldDecoration?.height ?? 15.0,
             horizontal: 10),
         isDense:
-            widget.textFieldDecoration?.isDense ?? true, // کمک به تراز بهتر
+            widget.textFieldDecoration?.isDense ?? true, // 
+							// 
+							
+
         border: widget.textFieldDecoration?.border ??
             (widget.textFieldDecoration?.widthBorder == 0.0
                 ? InputBorder.none

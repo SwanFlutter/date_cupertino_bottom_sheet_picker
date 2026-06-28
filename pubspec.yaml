@@ -1,5 +1,5 @@
 name: date_cupertino_bottom_sheet_picker
-description: "This is a date package in the form of Cupertino and you can set the age limit of your users."
+description: "This is a date package in the form of Cupertino and you can set the age limit of your users. Now supports Imperial Persian (Shahanshahi) calendar."
 version: 0.1.1
 homepage: "https://github.com/SwanFlutter/date_cupertino_bottom_sheet_picker.git"
 
@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   intl: ^0.20.2 
   shamsi_date: ^1.1.1
+  imperial_persian_date: ^0.0.2
   fade_animation_delayed: ^0.0.3
 
 dev_dependencies:
@@ -20,4 +21,3 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
-
