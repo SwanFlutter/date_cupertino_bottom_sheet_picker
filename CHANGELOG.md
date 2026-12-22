@@ -1,3 +1,9 @@
+## 1.0.0
+
+* Add debug-only logging control for date picker diagnostics.
+
+---
+
 ## 0.2.2
 
 * Fix ImperialPersianDate.now()
