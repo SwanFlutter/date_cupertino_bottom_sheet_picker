@@ -1,3 +1,9 @@
+## 1.0.1
+
+* fix pub point
+
+---
+
 ## 1.0.0
 
 * Add debug-only logging control for date picker diagnostics.

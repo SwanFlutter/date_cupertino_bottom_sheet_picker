@@ -38,7 +38,9 @@ class _PersianDatePickerState extends State<PersianDatePicker> {
     currentDate = widget.selectedDate;
 
     // Log the initial date
-    DatePickerLogger.log("PersianDatePicker initState - Initial date: $currentDate");
+    DatePickerLogger.log(
+      "PersianDatePicker initState - Initial date: $currentDate",
+    );
 
     // Initialize the controllers
     yearController = FixedExtentScrollController(

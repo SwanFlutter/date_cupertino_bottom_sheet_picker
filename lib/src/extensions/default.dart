@@ -119,7 +119,9 @@ extension DefaultExtension on Object {
       }
     }
 
-    DatePickerLogger.log('Converted to 24-hour format: hour=$hour, minute=$minute');
+    DatePickerLogger.log(
+      'Converted to 24-hour format: hour=$hour, minute=$minute',
+    );
     return TimeOfDay(hour: hour, minute: minute);
   }
 
